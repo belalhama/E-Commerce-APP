@@ -9,9 +9,18 @@ import { OrderRepository } from '../../DB/repositories/order.repository';
 import { CartRepository } from '../../DB/repositories/cart.repository';
 import { ProductRepository } from '../../DB/repositories/product.repository';
 import { CouponRepository } from '../../DB/repositories/coupon.repository';
+import { PaymentModule } from '../payment/payment.module';
+import { CouponModule } from '../coupons/coupon.module';
 
 @Module({
-  imports: [OrderModel, CartModel, ProductModel, CouponModel],
+  imports: [
+    OrderModel,
+    CartModel,
+    ProductModel,
+    CouponModel,
+    PaymentModule,
+    CouponModule,
+  ],
   controllers: [OrderController],
   providers: [
     OrderService,

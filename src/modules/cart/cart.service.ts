@@ -7,7 +7,11 @@ import { Types } from 'mongoose';
 import { CartRepository } from '../../DB/repositories/cart.repository';
 import { ProductRepository } from '../../DB/repositories/product.repository';
 import { UserDocument } from '../../DB/models/user.model';
-import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto';
+import {
+  AddToCartDto,
+  RemoveCartItemsDto,
+  UpdateCartItemDto,
+} from './dto/cart.dto';
 
 @Injectable()
 export class CartService {
@@ -40,9 +44,12 @@ export class CartService {
 
   async addToCart(user: UserDocument, dto: AddToCartDto) {
     const quantityToAdd = dto.quantity || 1;
-    const product = await this.productRepository.findById(dto.productId);
+    const product = await this.productRepository.findOne({
+      _id: new Types.ObjectId(dto.productId),
+      isDeleted: false,
+    });
     if (!product) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException('Product not found or unavailable');
     }
 
     if (product.stock < quantityToAdd) {
@@ -109,9 +116,12 @@ export class CartService {
       throw new BadRequestException('Invalid product ID');
     }
 
-    const product = await this.productRepository.findById(productId);
+    const product = await this.productRepository.findOne({
+      _id: new Types.ObjectId(productId),
+      isDeleted: false,
+    });
     if (!product) {
-      throw new NotFoundException('Product not found');
+      throw new NotFoundException('Product not found or unavailable');
     }
     if (product.stock < dto.quantity) {
       throw new BadRequestException(
@@ -144,6 +154,31 @@ export class CartService {
 
     return {
       message: 'Cart item updated successfully',
+      cart: populated,
+    };
+  }
+
+  async removeItems(user: UserDocument, dto: RemoveCartItemsDto) {
+    const cart = await this.cartRepository.findOne({ user: user._id });
+    if (!cart) {
+      throw new NotFoundException('Cart not found');
+    }
+
+    const idsToRemove = new Set(dto.productIds);
+    cart.items = cart.items.filter(
+      (item) => !idsToRemove.has(item.product.toString()),
+    );
+    await cart.save();
+
+    const populated = await this.cartRepository.findById(cart._id, undefined, {
+      populate: {
+        path: 'items.product',
+        select: 'name slug price finalPrice stock mainImage',
+      },
+    });
+
+    return {
+      message: 'Selected items removed from cart successfully',
       cart: populated,
     };
   }

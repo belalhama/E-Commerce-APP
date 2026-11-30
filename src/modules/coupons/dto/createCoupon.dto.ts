@@ -7,6 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
   Min,
   MinLength,
@@ -14,11 +15,11 @@ import {
 import { DiscountType } from '../../../common/enums';
 
 export class CreateCouponDto {
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MinLength(3)
   @MaxLength(30)
-  code: string;
+  code?: string;
 
   @Type(() => Number)
   @IsNumber()
@@ -29,17 +30,50 @@ export class CreateCouponDto {
   @IsEnum(DiscountType)
   discountType?: DiscountType;
 
+  @IsOptional()
   @IsDateString()
-  fromDate: string;
+  fromDate?: string;
 
   @IsDateString()
   toDate: string;
+}
 
-  @IsOptional()
+export class GenerateBulkCouponsDto {
   @Type(() => Number)
   @IsNumber()
   @Min(1)
-  maxUses?: number;
+  @Max(100)
+  count: number;
+
+  @IsOptional()
+  @IsString()
+  @MinLength(2)
+  @MaxLength(10)
+  prefix?: string;
+
+  @Type(() => Number)
+  @IsNumber()
+  @Min(1)
+  amount: number;
+
+  @IsOptional()
+  @IsEnum(DiscountType)
+  discountType?: DiscountType;
+
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string;
+
+  @IsDateString()
+  toDate: string;
+}
+
+export class ApplyCouponDto {
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(3)
+  @MaxLength(30)
+  code: string;
 }
 
 export class UpdateCouponDto {
@@ -60,12 +94,6 @@ export class UpdateCouponDto {
   @IsOptional()
   @IsDateString()
   toDate?: string;
-
-  @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(1)
-  maxUses?: number;
 
   @IsOptional()
   @IsBoolean()

@@ -3,6 +3,38 @@ import { HydratedDocument, Types } from 'mongoose';
 import { Gender, UserRole } from '../../common/enums';
 import { hashPassword } from '../../common/utils/hash.util';
 
+@Schema({ _id: true })
+export class ShippingAddress {
+  _id?: Types.ObjectId;
+
+  @Prop({ required: true, trim: true })
+  label: string;
+
+  @Prop({ required: true, trim: true })
+  recipientName: string;
+
+  @Prop({ required: true, trim: true })
+  phone: string;
+
+  @Prop({ required: true, trim: true })
+  street: string;
+
+  @Prop({ required: true, trim: true })
+  city: string;
+
+  @Prop({ required: true, trim: true })
+  country: string;
+
+  @Prop({ trim: true })
+  postalCode?: string;
+
+  @Prop({ default: false })
+  isDefault: boolean;
+}
+
+export const ShippingAddressSchema =
+  SchemaFactory.createForClass(ShippingAddress);
+
 @Schema({
   timestamps: true,
   toJSON: {
@@ -40,6 +72,12 @@ export class User {
   @Prop({ trim: true })
   address?: string;
 
+  @Prop({ trim: true })
+  avatar?: string;
+
+  @Prop({ type: [ShippingAddressSchema], default: [] })
+  addresses: ShippingAddress[];
+
   @Prop({ type: String, enum: UserRole, default: UserRole.USER })
   role: UserRole;
 
@@ -60,6 +98,9 @@ export class User {
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Product' }], default: [] })
   wishlist: Types.ObjectId[];
+
+  @Prop({ default: 0, min: 0 })
+  walletBalance: number;
 }
 
 export type UserDocument = HydratedDocument<User>;

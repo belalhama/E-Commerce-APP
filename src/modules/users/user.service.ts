@@ -7,6 +7,7 @@ import { Types } from 'mongoose';
 import { UserRepository } from '../../DB/repositories/user.repository';
 import { UserDocument } from '../../DB/models/user.model';
 import {
+  AddAddressDto,
   ChangePasswordDto,
   UpdateProfileDto,
   UpdateUserRoleDto,
@@ -24,8 +25,20 @@ export class UserService {
     };
   }
 
-  async updateProfile(user: UserDocument, dto: UpdateProfileDto) {
-    const updated = await this.userRepository.findByIdAndUpdate(user._id, dto);
+  async updateProfile(
+    user: UserDocument,
+    dto: UpdateProfileDto,
+    uploadedAvatarPath?: string,
+  ) {
+    const updateData: Record<string, any> = { ...dto };
+    if (uploadedAvatarPath) {
+      updateData.avatar = uploadedAvatarPath;
+    }
+
+    const updated = await this.userRepository.findByIdAndUpdate(
+      user._id,
+      updateData,
+    );
     if (!updated) {
       throw new NotFoundException('User not found');
     }
@@ -54,6 +67,102 @@ export class UserService {
 
     return {
       message: 'Password changed successfully',
+    };
+  }
+
+  async getAddresses(user: UserDocument) {
+    const freshUser = await this.userRepository.findById(user._id);
+    return {
+      message: 'Shipping addresses retrieved successfully',
+      addresses: freshUser?.addresses || [],
+    };
+  }
+
+  async addAddress(user: UserDocument, dto: AddAddressDto) {
+    const freshUser = await this.userRepository.findById(user._id);
+    if (!freshUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    const shouldBeDefault =
+      dto.isDefault || freshUser.addresses.length === 0;
+    if (shouldBeDefault) {
+      freshUser.addresses.forEach((addr) => {
+        addr.isDefault = false;
+      });
+    }
+
+    freshUser.addresses.push({
+      ...dto,
+      isDefault: shouldBeDefault,
+    });
+    await freshUser.save();
+
+    return {
+      message: 'Shipping address added successfully',
+      addresses: freshUser.addresses,
+    };
+  }
+
+  async setDefaultAddress(user: UserDocument, addressId: string) {
+    if (!Types.ObjectId.isValid(addressId)) {
+      throw new BadRequestException('Invalid address ID');
+    }
+
+    const freshUser = await this.userRepository.findById(user._id);
+    if (!freshUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    const target = freshUser.addresses.find(
+      (a) => a._id?.toString() === addressId,
+    );
+    if (!target) {
+      throw new NotFoundException('Address not found');
+    }
+
+    freshUser.addresses.forEach((a) => {
+      a.isDefault = a._id?.toString() === addressId;
+    });
+    await freshUser.save();
+
+    return {
+      message: 'Default shipping address updated successfully',
+      addresses: freshUser.addresses,
+    };
+  }
+
+  async removeAddress(user: UserDocument, addressId: string) {
+    if (!Types.ObjectId.isValid(addressId)) {
+      throw new BadRequestException('Invalid address ID');
+    }
+
+    const freshUser = await this.userRepository.findById(user._id);
+    if (!freshUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    const beforeCount = freshUser.addresses.length;
+    freshUser.addresses = freshUser.addresses.filter(
+      (a) => a._id?.toString() !== addressId,
+    );
+
+    if (freshUser.addresses.length === beforeCount) {
+      throw new NotFoundException('Address not found');
+    }
+
+    if (
+      freshUser.addresses.length > 0 &&
+      !freshUser.addresses.some((a) => a.isDefault)
+    ) {
+      freshUser.addresses[0].isDefault = true;
+    }
+
+    await freshUser.save();
+
+    return {
+      message: 'Shipping address removed successfully',
+      addresses: freshUser.addresses,
     };
   }
 
@@ -133,6 +242,22 @@ export class UserService {
     }
     return {
       message: 'User account deactivated successfully',
+    };
+  }
+
+  async restoreUser(userId: string) {
+    if (!Types.ObjectId.isValid(userId)) {
+      throw new BadRequestException('Invalid user ID');
+    }
+    const updated = await this.userRepository.findByIdAndUpdate(userId, {
+      isDeleted: false,
+    });
+    if (!updated) {
+      throw new NotFoundException('User not found');
+    }
+    return {
+      message: 'User account restored successfully',
+      user: updated,
     };
   }
 }

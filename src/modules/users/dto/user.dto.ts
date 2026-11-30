@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -30,8 +31,52 @@ export class UpdateProfileDto {
   address?: string;
 
   @IsOptional()
+  @IsString()
+  avatar?: string;
+
+  @IsOptional()
   @IsEnum(Gender)
   gender?: Gender;
+}
+
+export class AddAddressDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(50)
+  label: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(100)
+  recipientName: string;
+
+  @IsString()
+  @IsNotEmpty()
+  phone: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  street: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  city: string;
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(80)
+  country: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  postalCode?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isDefault?: boolean;
 }
 
 export class ChangePasswordDto {

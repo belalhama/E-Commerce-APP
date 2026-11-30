@@ -3,6 +3,8 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
   Patch,
   Post,
@@ -10,13 +12,18 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { CouponService } from './coupon.service';
-import { CreateCouponDto, UpdateCouponDto } from './dto/createCoupon.dto';
+import {
+  ApplyCouponDto,
+  CreateCouponDto,
+  GenerateBulkCouponsDto,
+  UpdateCouponDto,
+} from './dto/createCoupon.dto';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { UserRole } from '../../common/enums';
-import { UserDocument } from '../../DB/models/user.model';
+import type { UserDocument } from '../../DB/models/user.model';
 
 @UseGuards(AuthGuard, RolesGuard)
 @Controller('coupons')
@@ -29,10 +36,32 @@ export class CouponController {
     return this.couponService.create(dto, user);
   }
 
+  @Post('bulk')
+  @Roles(UserRole.ADMIN)
+  generateBulk(
+    @Body() dto: GenerateBulkCouponsDto,
+    @CurrentUser() user: UserDocument,
+  ) {
+    return this.couponService.generateBulk(dto, user);
+  }
+
+  @Post('apply')
+  @HttpCode(HttpStatus.OK)
+  previewOnCart(
+    @Body() dto: ApplyCouponDto,
+    @CurrentUser() user: UserDocument,
+  ) {
+    return this.couponService.previewOnCart(dto, user);
+  }
+
   @Get()
   @Roles(UserRole.ADMIN)
-  findAll(@Query('page') page?: number, @Query('limit') limit?: number) {
-    return this.couponService.findAll(page, limit);
+  findAll(
+    @Query('page') page?: number,
+    @Query('limit') limit?: number,
+    @Query('isUsed') isUsed?: string,
+  ) {
+    return this.couponService.findAll(page, limit, isUsed);
   }
 
   @Get(':code')

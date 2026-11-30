@@ -31,11 +31,17 @@ export class Coupon {
   @Prop({ required: true })
   toDate: Date;
 
-  @Prop({ default: 100, min: 1 })
-  maxUses: number;
+  @Prop({ default: false })
+  isUsed: boolean;
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: User.name }], default: [] })
-  usedBy: Types.ObjectId[];
+  @Prop({ type: Types.ObjectId, ref: User.name })
+  usedBy?: Types.ObjectId;
+
+  @Prop()
+  usedAt?: Date;
+
+  @Prop({ type: Types.ObjectId, ref: 'Order' })
+  usedInOrder?: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })
   createdBy: Types.ObjectId;

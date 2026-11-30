@@ -9,13 +9,19 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { OrderService } from './order.service';
-import { CreateOrderDto, UpdateOrderStatusDto } from './dto/createOrder.dto';
+import {
+  CreateDirectOrderDto,
+  CreateOrderDto,
+  ReturnOrderDto,
+  UpdateOrderStatusDto,
+} from './dto/createOrder.dto';
+import { SimulateCardPaymentDto } from '../payment/dto/payment.dto';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { RolesGuard } from '../../common/guards/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { OrderStatus, UserRole } from '../../common/enums';
-import { UserDocument } from '../../DB/models/user.model';
+import type { UserDocument } from '../../DB/models/user.model';
 
 @UseGuards(AuthGuard, RolesGuard)
 @Controller('orders')
@@ -25,6 +31,36 @@ export class OrderController {
   @Post()
   create(@CurrentUser() user: UserDocument, @Body() dto: CreateOrderDto) {
     return this.orderService.createFromCart(user, dto);
+  }
+
+  @Post('cash')
+  createCashOrder(
+    @CurrentUser() user: UserDocument,
+    @Body() dto: CreateOrderDto,
+  ) {
+    return this.orderService.createCashOrder(user, dto);
+  }
+
+  @Post('direct')
+  createDirectOrder(
+    @CurrentUser() user: UserDocument,
+    @Body() dto: CreateDirectOrderDto,
+  ) {
+    return this.orderService.createDirectOrder(user, dto);
+  }
+
+  @Post(':id/pay-card')
+  payWithCard(
+    @Param('id') id: string,
+    @CurrentUser() user: UserDocument,
+    @Body() dto: SimulateCardPaymentDto,
+  ) {
+    return this.orderService.payWithCard(id, user, dto);
+  }
+
+  @Post(':id/pay-wallet')
+  payWithWallet(@Param('id') id: string, @CurrentUser() user: UserDocument) {
+    return this.orderService.payWithWallet(id, user);
   }
 
   @Get('my-orders')
@@ -54,6 +90,15 @@ export class OrderController {
   @Patch(':id/cancel')
   cancelOrder(@Param('id') id: string, @CurrentUser() user: UserDocument) {
     return this.orderService.cancelOrder(id, user);
+  }
+
+  @Patch(':id/return')
+  returnOrder(
+    @Param('id') id: string,
+    @CurrentUser() user: UserDocument,
+    @Body() dto: ReturnOrderDto,
+  ) {
+    return this.orderService.returnDeliveredOrder(id, user, dto);
   }
 
   @Patch(':id/status')

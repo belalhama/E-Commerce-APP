@@ -3,6 +3,7 @@ import { HydratedDocument, Types } from 'mongoose';
 import slugify from 'slugify';
 import { User } from './user.model';
 import { Category } from './category.model';
+import { SubCategory } from './subCategory.model';
 import { Brand } from './brand.model';
 
 @Schema({ timestamps: true })
@@ -42,8 +43,17 @@ export class Product {
   @Prop({ type: [String], default: [] })
   subImages: string[];
 
+  @Prop({ type: [String], default: [] })
+  colors: string[];
+
+  @Prop({ type: [String], default: [] })
+  sizes: string[];
+
   @Prop({ type: Types.ObjectId, ref: Category.name, required: true })
   category: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: SubCategory.name })
+  subCategory?: Types.ObjectId;
 
   @Prop({ type: Types.ObjectId, ref: Brand.name })
   brand?: Types.ObjectId;
@@ -51,11 +61,23 @@ export class Product {
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })
   createdBy: Types.ObjectId;
 
+  @Prop({ type: Types.ObjectId, ref: User.name })
+  updatedBy?: Types.ObjectId;
+
   @Prop({ default: 0, min: 0, max: 5 })
   avgRating: number;
 
   @Prop({ default: 0, min: 0 })
   ratingsCount: number;
+
+  @Prop({ default: false })
+  isDeleted: boolean;
+
+  @Prop()
+  deletedAt?: Date;
+
+  @Prop({ type: Types.ObjectId, ref: User.name })
+  deletedBy?: Types.ObjectId;
 }
 
 export type ProductDocument = HydratedDocument<Product>;

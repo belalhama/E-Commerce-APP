@@ -11,8 +11,12 @@ import {
 import { CartService } from './cart.service';
 import { AuthGuard } from '../../common/guards/auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
-import { UserDocument } from '../../DB/models/user.model';
-import { AddToCartDto, UpdateCartItemDto } from './dto/cart.dto';
+import type { UserDocument } from '../../DB/models/user.model';
+import {
+  AddToCartDto,
+  RemoveCartItemsDto,
+  UpdateCartItemDto,
+} from './dto/cart.dto';
 
 @UseGuards(AuthGuard)
 @Controller('cart')
@@ -27,6 +31,14 @@ export class CartController {
   @Post()
   addToCart(@CurrentUser() user: UserDocument, @Body() dto: AddToCartDto) {
     return this.cartService.addToCart(user, dto);
+  }
+
+  @Patch('remove-items')
+  removeItems(
+    @CurrentUser() user: UserDocument,
+    @Body() dto: RemoveCartItemsDto,
+  ) {
+    return this.cartService.removeItems(user, dto);
   }
 
   @Patch(':productId')

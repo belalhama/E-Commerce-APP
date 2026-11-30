@@ -50,9 +50,23 @@ export class CreateProductDto {
   @IsString({ each: true })
   subImages?: string[];
 
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  colors?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  sizes?: string[];
+
   @IsMongoId()
   @IsNotEmpty()
   category: string;
+
+  @IsOptional()
+  @IsMongoId()
+  subCategory?: string;
 
   @IsOptional()
   @IsMongoId()
@@ -100,8 +114,22 @@ export class UpdateProductDto {
   subImages?: string[];
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  colors?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  sizes?: string[];
+
+  @IsOptional()
   @IsMongoId()
   category?: string;
+
+  @IsOptional()
+  @IsMongoId()
+  subCategory?: string;
 
   @IsOptional()
   @IsMongoId()
@@ -129,6 +157,10 @@ export class ProductQueryDto {
 
   @IsOptional()
   @IsMongoId()
+  subCategory?: string;
+
+  @IsOptional()
+  @IsMongoId()
   brand?: string;
 
   @IsOptional()
@@ -140,6 +172,23 @@ export class ProductQueryDto {
   @Type(() => Number)
   @IsNumber()
   maxPrice?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  minRating?: number;
+
+  @IsOptional()
+  @IsString()
+  color?: string;
+
+  @IsOptional()
+  @IsString()
+  size?: string;
+
+  @IsOptional()
+  @IsString()
+  inStock?: string;
 
   @IsOptional()
   @IsString()

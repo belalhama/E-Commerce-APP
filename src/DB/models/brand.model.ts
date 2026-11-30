@@ -25,6 +25,18 @@ export class Brand {
 
   @Prop({ type: Types.ObjectId, ref: User.name, required: true })
   createdBy: Types.ObjectId;
+
+  @Prop({ type: Types.ObjectId, ref: User.name })
+  updatedBy?: Types.ObjectId;
+
+  @Prop({ default: false })
+  isDeleted: boolean;
+
+  @Prop()
+  deletedAt?: Date;
+
+  @Prop({ type: Types.ObjectId, ref: User.name })
+  deletedBy?: Types.ObjectId;
 }
 
 export type BrandDocument = HydratedDocument<Brand>;

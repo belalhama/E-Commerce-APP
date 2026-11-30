@@ -68,8 +68,17 @@ export class Order {
   @Prop({ required: true, min: 0 })
   totalPrice: number;
 
+  @Prop({ default: false })
+  isPaid: boolean;
+
+  @Prop({ trim: true })
+  transactionRef?: string;
+
   @Prop()
   paidAt?: Date;
+
+  @Prop()
+  refundedAt?: Date;
 
   @Prop()
   deliveredAt?: Date;

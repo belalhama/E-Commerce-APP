@@ -7,11 +7,14 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UserModule } from './modules/users/user.module';
 import { BrandModule } from './modules/brands/brand.module';
 import { CategoryModule } from './modules/category/category.module';
+import { SubCategoryModule } from './modules/subCategory/subCategory.module';
 import { ProductModule } from './modules/products/product.module';
 import { ReviewModule } from './modules/reviews/review.module';
 import { CartModule } from './modules/cart/cart.module';
 import { CouponModule } from './modules/coupons/coupon.module';
+import { PaymentModule } from './modules/payment/payment.module';
 import { OrderModule } from './modules/orders/order.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
 
 @Module({
   imports: [
@@ -41,11 +44,14 @@ import { OrderModule } from './modules/orders/order.module';
     UserModule,
     BrandModule,
     CategoryModule,
+    SubCategoryModule,
     ProductModule,
     ReviewModule,
     CartModule,
     CouponModule,
+    PaymentModule,
     OrderModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [AppService],

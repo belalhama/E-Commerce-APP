@@ -20,7 +20,15 @@ export enum OrderStatus {
 
 export enum PaymentMethod {
   CASH = 'cash',
+  WALLET = 'wallet',
   CARD = 'card',
+}
+
+export enum PaymentStatus {
+  PENDING = 'pending',
+  COMPLETED = 'completed',
+  FAILED = 'failed',
+  REFUNDED = 'refunded',
 }
 
 export enum DiscountType {

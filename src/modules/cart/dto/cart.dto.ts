@@ -1,5 +1,7 @@
 import { Type } from 'class-transformer';
 import {
+  ArrayNotEmpty,
+  IsArray,
   IsMongoId,
   IsNotEmpty,
   IsNumber,
@@ -24,4 +26,11 @@ export class UpdateCartItemDto {
   @IsNumber()
   @Min(1)
   quantity: number;
+}
+
+export class RemoveCartItemsDto {
+  @IsArray()
+  @ArrayNotEmpty()
+  @IsMongoId({ each: true })
+  productIds: string[];
 }

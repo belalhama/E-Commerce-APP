@@ -14,7 +14,11 @@ import { UserDocument } from '../../DB/models/user.model';
 export class BrandService {
   constructor(private readonly brandRepository: BrandRepository) {}
 
-  async create(dto: CreateBrandDto, user: UserDocument) {
+  async create(
+    dto: CreateBrandDto,
+    user: UserDocument,
+    uploadedImagePath?: string,
+  ) {
     const slug = slugify(dto.name, { lower: true, strict: true });
     const existing = await this.brandRepository.findOne({
       $or: [{ name: dto.name.trim() }, { slug }],
@@ -25,6 +29,7 @@ export class BrandService {
 
     const brand = await this.brandRepository.create({
       ...dto,
+      image: uploadedImagePath || dto.image,
       slug,
       createdBy: user._id,
     });
@@ -35,8 +40,16 @@ export class BrandService {
     };
   }
 
-  async findAll(page = 1, limit = 20, search?: string) {
+  async findAll(
+    page = 1,
+    limit = 20,
+    search?: string,
+    includeDeleted = false,
+  ) {
     const filter: Record<string, any> = {};
+    if (!includeDeleted) {
+      filter.isDeleted = false;
+    }
     if (search) {
       filter.name = { $regex: search, $options: 'i' };
     }
@@ -55,8 +68,8 @@ export class BrandService {
 
   async findOne(idOrSlug: string) {
     const filter = Types.ObjectId.isValid(idOrSlug)
-      ? { _id: new Types.ObjectId(idOrSlug) }
-      : { slug: idOrSlug.toLowerCase() };
+      ? { _id: new Types.ObjectId(idOrSlug), isDeleted: false }
+      : { slug: idOrSlug.toLowerCase(), isDeleted: false };
 
     const brand = await this.brandRepository.findOne(filter, undefined, {
       populate: { path: 'createdBy', select: 'firstName lastName email' },
@@ -71,12 +84,24 @@ export class BrandService {
     };
   }
 
-  async update(id: string, dto: UpdateBrandDto) {
+  async update(
+    id: string,
+    dto: UpdateBrandDto,
+    user?: UserDocument,
+    uploadedImagePath?: string,
+  ) {
     if (!Types.ObjectId.isValid(id)) {
       throw new BadRequestException('Invalid brand ID');
     }
 
     const updateData: Record<string, any> = { ...dto };
+    if (user) {
+      updateData.updatedBy = user._id;
+    }
+    if (uploadedImagePath) {
+      updateData.image = uploadedImagePath;
+    }
+
     if (dto.name) {
       updateData.slug = slugify(dto.name, { lower: true, strict: true });
       const duplicate = await this.brandRepository.findOne({
@@ -84,7 +109,9 @@ export class BrandService {
         $or: [{ name: dto.name.trim() }, { slug: updateData.slug }],
       });
       if (duplicate) {
-        throw new ConflictException('Another brand with this name already exists');
+        throw new ConflictException(
+          'Another brand with this name already exists',
+        );
       }
     }
 
@@ -95,6 +122,41 @@ export class BrandService {
 
     return {
       message: 'Brand updated successfully',
+      brand,
+    };
+  }
+
+  async freeze(id: string, user: UserDocument) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid brand ID');
+    }
+    const brand = await this.brandRepository.findByIdAndUpdate(id, {
+      isDeleted: true,
+      deletedAt: new Date(),
+      deletedBy: user._id,
+    });
+    if (!brand) {
+      throw new NotFoundException('Brand not found');
+    }
+    return {
+      message: 'Brand frozen (soft-deleted) successfully',
+      brand,
+    };
+  }
+
+  async restore(id: string, user: UserDocument) {
+    if (!Types.ObjectId.isValid(id)) {
+      throw new BadRequestException('Invalid brand ID');
+    }
+    const brand = await this.brandRepository.findByIdAndUpdate(id, {
+      $set: { isDeleted: false, updatedBy: user._id },
+      $unset: { deletedAt: 1, deletedBy: 1 },
+    });
+    if (!brand) {
+      throw new NotFoundException('Brand not found');
+    }
+    return {
+      message: 'Brand restored successfully',
       brand,
     };
   }

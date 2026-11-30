@@ -89,6 +89,26 @@ export class AuthService {
     };
   }
 
+  async resendVerificationOtp(dto: ForgotPasswordDto) {
+    const user = await this.userRepository.findByEmail(dto.email);
+    if (!user || user.isDeleted) {
+      throw new NotFoundException('User not found');
+    }
+    if (user.isConfirmed) {
+      throw new BadRequestException('Email is already confirmed');
+    }
+
+    const { otp, otpExpires } = this.generateOtp();
+    user.otp = await hashPassword(otp);
+    user.otpExpires = otpExpires;
+    await user.save();
+
+    return {
+      message: 'Verification OTP resent successfully',
+      verificationOtp: otp,
+    };
+  }
+
   async login(dto: LoginDto) {
     const user = await this.userRepository.findByEmail(dto.email);
     if (!user || user.isDeleted) {

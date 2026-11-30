@@ -23,6 +23,12 @@ export class AuthController {
     return this.authService.confirmEmail(dto);
   }
 
+  @Post('resend-otp')
+  @HttpCode(HttpStatus.OK)
+  resendOtp(@Body() dto: ForgotPasswordDto) {
+    return this.authService.resendVerificationOtp(dto);
+  }
+
   @Post('login')
   @HttpCode(HttpStatus.OK)
   login(@Body() dto: LoginDto) {
